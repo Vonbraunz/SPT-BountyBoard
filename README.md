@@ -1,6 +1,6 @@
-# Bounty Board — SPT 4.0.13
+# Bounty Board — SPT 4.1.x
 
-A dynamic bounty contract system for **Single Player Tarkov (SPT) 4.0.13**. A new "Bounty Board" contact appears in your in-game messenger with a rotating list of PMC targets. Hunt them down, bring back their dogtag, and collect your reward.
+A dynamic bounty contract system for **Single Player Tarkov (SPT) 4.1.x**. A new "Bounty Board" contact appears in your in-game messenger with a rotating list of PMC targets. Hunt them down, bring back their dogtag, and collect your reward.
 
 **New in 2.0.0** — PMC Hunters can now be sent after *you*. Survive enough raids and someone puts a contract on your head.
 
@@ -189,8 +189,9 @@ Each completed bounty contract pays out:
 
 ## Requirements
 
-- SPT **4.0.13**
-- .NET 9 SDK (to build from source)
+- SPT **4.1.x** (tested against 4.1.2)
+- .NET 10 SDK (to build the server mod from source)
+- Escape From Tarkov / SPT client assemblies (to build the client mod from source)
 
 ---
 
@@ -201,11 +202,17 @@ git clone https://github.com/Vonbraunz/SPT-BountyBoard
 cd SPT-BountyBoard
 ```
 
-Open `BountyBoard.sln` in Visual Studio or Rider. Build the Server project first, then the Client project. The Client post-build creates a combined release zip containing both DLLs.
+Open `BountyBoard.sln` in Visual Studio or Rider. Set `TarkovDir` in the Client project (or via `-p:TarkovDir=...`) to your SPT install root, then build Server first and Client second. The Client post-build creates a combined release zip containing both DLLs.
 
 ---
 
 ## Changelog
+
+### 2.1.0 — SPT 4.1.x
+- Updated server mod to SPT 4.1.2 / .NET 10
+- Replaced removed `ConfigServer` / `DatabaseService` usage with injected `CoreConfig`, `LocationTable`, and `BotTable`
+- Migrated mod metadata to `IModMetadata` and load hooks to `OnLoadAsync`
+- Client notifications now call restored `EFT.Communications.NotificationManager` APIs directly
 
 ### 2.0.0 — "The Hunted"
 - Added Hunter system: PMC hunters can spawn in your raids with escalating chance based on raids survived
