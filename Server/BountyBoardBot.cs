@@ -9,7 +9,7 @@ using SPTarkov.Server.Core.Services.Locales;
 
 namespace BountyBoard;
 
-[Injectable(InjectionType.Scoped, int.MaxValue)]
+[Injectable]
 public class BountyBoardBot(
     ISptLogger<AbstractDialogChatBot> logger,
     MailSendService mailSendService,
