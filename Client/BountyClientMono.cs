@@ -150,7 +150,7 @@ namespace BountyBoard.Client
         // ── Hunter system ──────────────────────────────────────────────────────
         private void LoadHunterConfig()
         {
-            string rawPath = "./SPT/user/mods/BountyBoard-drb/config.json";
+            string rawPath = "./SPT_Runtime/user/mods/BountyBoard-drb/config.json";
             string fullPath = Path.Combine(BountyClientPlugin.SptRoot, rawPath.TrimStart('.', '/', '\\'));
 
             if (!File.Exists(fullPath))
@@ -276,7 +276,7 @@ namespace BountyBoard.Client
         private static string ResolveHunterStatePath()
         {
             string rawPath = BountyClientPlugin.HunterStatePath?.Value
-                             ?? "./SPT/user/mods/BountyBoard-drb/data/hunter_state.json";
+                             ?? "./SPT_Runtime/user/mods/BountyBoard-drb/data/hunter_state.json";
             return Path.IsPathRooted(rawPath)
                 ? rawPath
                 : Path.Combine(BountyClientPlugin.SptRoot, rawPath.TrimStart('.', '/', '\\'));
@@ -288,7 +288,7 @@ namespace BountyBoard.Client
             _activeTargets.Clear();
 
             string rawPath = BountyClientPlugin.BountyStatePath?.Value
-                             ?? "./SPT/user/mods/BountyBoard-drb/data/bounty_state.json";
+                             ?? "./SPT_Runtime/user/mods/BountyBoard-drb/data/bounty_state.json";
 
             string fullPath = Path.IsPathRooted(rawPath)
                 ? rawPath

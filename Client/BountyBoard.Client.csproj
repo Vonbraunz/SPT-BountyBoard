@@ -76,7 +76,7 @@
           DestinationFolder="$(ProjectDir)release\$(ModName)\BepInEx\plugins\" />
 
     <Copy SourceFiles="@(ServerDLL);@(ServerConfig)"
-          DestinationFolder="$(ProjectDir)release\$(ModName)\SPT\user\mods\BountyBoard-drb\" />
+          DestinationFolder="$(ProjectDir)release\$(ModName)\SPT_Runtime\user\mods\BountyBoard-drb\" />
 
     <ZipDirectory SourceDirectory="$(ProjectDir)release\$(ModName)\"
                   DestinationFile="$(ProjectDir)release\$(ModName).zip"
@@ -90,7 +90,7 @@
           ContinueOnError="true" />
 
     <Copy SourceFiles="@(ServerDLL);@(ServerConfig)"
-          DestinationFolder="$(TarkovDir)SPT\user\mods\BountyBoard-drb\"
+          DestinationFolder="$(TarkovDir)SPT_Runtime\user\mods\BountyBoard-drb\"
           ContinueOnError="true" />
   </Target>
 

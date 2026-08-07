@@ -87,7 +87,7 @@ namespace BountyBoard.Client
             BountyStatePath = Config.Bind(
                 "General",
                 "Bounty State Path",
-                "./SPT/user/mods/BountyBoard-drb/data/bounty_state.json",
+                "./SPT_Runtime/user/mods/BountyBoard-drb/data/bounty_state.json",
                 "Path to bounty_state.json from the BountyBoard server mod. " +
                 "Relative paths are resolved from the SPT root automatically. " +
                 "Use an absolute path with forward slashes if your mod folder name differs.");
@@ -95,7 +95,7 @@ namespace BountyBoard.Client
             HunterStatePath = Config.Bind(
                 "General",
                 "Hunter State Path",
-                "./SPT/user/mods/BountyBoard-drb/data/hunter_state.json",
+                "./SPT_Runtime/user/mods/BountyBoard-drb/data/hunter_state.json",
                 "Path to hunter_state.json. Tracks raids survived for hunter spawn chance. " +
                 "Relative paths are resolved from the SPT root automatically.");
 

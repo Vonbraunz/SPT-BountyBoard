@@ -47,13 +47,13 @@ No known incompatibilities.
 The release zip contains both the server mod and BepInEx client mod — fully drag-and-drop:
 
 1. Download `BountyBoard.zip`
-2. Extract and drag the `SPT` and `BepInEx` folders into your SPT install root
+2. Extract and drag the `SPT_Runtime` and `BepInEx` folders into your SPT install root
 3. Start the server — the Bounty Board contact will appear the next time you log in
 
 **What goes where:**
 ```
 <SPT Root>/
-├── SPT/user/mods/BountyBoard-drb/
+├── SPT_Runtime/user/mods/BountyBoard-drb/
 │   ├── BountyBoard.dll       <- server mod
 │   └── config.json
 └── BepInEx/plugins/
@@ -62,7 +62,7 @@ The release zip contains both the server mod and BepInEx client mod — fully dr
 
 ### Server Mod Only
 
-If you don't want in-raid notifications or the hunter system, copy just the `BountyBoard-drb` folder into `SPT/user/mods/`. The bounty board messenger commands work without the client mod. Note: hunter spawns will still be injected but the client-side chance roll and stripping won't occur — disable hunters in `config.json` if running server-only.
+If you don't want in-raid notifications or the hunter system, copy just the `BountyBoard-drb` folder into `SPT_Runtime/user/mods/`. The bounty board messenger commands work without the client mod. Note: hunter spawns will still be injected but the client-side chance roll and stripping won't occur — disable hunters in `config.json` if running server-only.
 
 ---
 
@@ -115,7 +115,7 @@ Open the **Bounty Board** contact in your in-game messenger and type:
 
 ## Configuration
 
-Edit `config.json` in the mod folder (`SPT/user/mods/BountyBoard-drb/`):
+Edit `config.json` in the mod folder (`SPT_Runtime/user/mods/BountyBoard-drb/`):
 
 ```json
 {
@@ -213,6 +213,7 @@ Open `BountyBoard.sln` in Visual Studio or Rider. Set `TarkovDir` in the Client 
 - Replaced removed `ConfigServer` / `DatabaseService` usage with injected `CoreConfig`, `LocationTable`, and `BotTable`
 - Migrated mod metadata to `IModMetadata` and load hooks to `OnLoadAsync`
 - Client notifications now call restored `EFT.Communications.NotificationManager` APIs directly
+- Install path updated to `SPT_Runtime/user/mods` (SPT 4.1 layout)
 
 ### 2.0.0 — "The Hunted"
 - Added Hunter system: PMC hunters can spawn in your raids with escalating chance based on raids survived
