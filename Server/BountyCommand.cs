@@ -1,20 +1,20 @@
 using BountyBoard.Services;
+using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
-using SPTarkov.Server.Core.Helpers.Dialog.Commando;
+using SPTarkov.Server.Core.Helpers.Dialogue.Commando;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Eft.Dialog;
 using SPTarkov.Server.Core.Models.Eft.Profile;
-using SPTarkov.Server.Core.Models.Utils;
-using SPTarkov.Server.Core.Services;
 using SPTarkov.Server.Core.Servers;
+using SPTarkov.Server.Core.Services.Commerce;
 
 namespace BountyBoard.Commands;
 
-
+/// <summary>
 /// Handles "bounty list" and "bounty claim" inside the Bounty Board chat bot.
 /// Implements IChatCommand so AbstractDialogChatBot can pick it up via DI.
-
+/// </summary>
 [Injectable]
 public class BountyCommand(
     BountyStateService bountyStateService,

@@ -1,22 +1,23 @@
 using SPTarkov.Server.Core.Models.Spt.Mod;
+using Range = SemanticVersioning.Range;
+using Version = SemanticVersioning.Version;
 
 namespace BountyBoard;
 
-
-/// Replaces the old package.json — required for all SPT 4.0 mods.
-/// All properties must be overridden; unused ones may be left null.
-
-public record ModMetadata : AbstractModMetadata
+/// <summary>
+/// Required mod metadata for SPT 4.1.x. Replaces the former package.json / AbstractModMetadata pattern.
+/// </summary>
+public class ModMetadata : IModMetadata
 {
-    public override string ModGuid { get; init; } = "com.vonbraunz.bountyboard";
-    public override string Name { get; init; } = "Bounty Board";
-    public override string Author { get; init; } = "DrBraun";
-    public override List<string>? Contributors { get; init; }
-    public override SemanticVersioning.Version Version { get; init; } = new("2.0.1");
-    public override SemanticVersioning.Range SptVersion { get; init; } = new("~4.0.13");
-    public override List<string>? Incompatibilities { get; init; }
-    public override Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; }
-    public override string? Url { get; init; }
-    public override bool? IsBundleMod { get; init; } = false;
-    public override string License { get; init; } = "MIT";
+    public string ModGuid { get; init; } = "com.vonbraunz.bountyboard";
+    public string Name { get; init; } = "Bounty Board";
+    public string Author { get; init; } = "DrBraun";
+    public List<string>? Contributors { get; init; }
+    public Version Version { get; init; } = new("2.1.0");
+    public Range SptVersion { get; init; } = new("~4.1.0");
+    public bool HasPrepatcher { get; init; } = false;
+    public List<string>? Incompatibilities { get; init; }
+    public Dictionary<string, Range>? ModDependencies { get; init; }
+    public string? Url { get; init; } = "https://github.com/Vonbraunz/SPT-BountyBoard";
+    public string License { get; init; } = "MIT";
 }

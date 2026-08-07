@@ -1,24 +1,23 @@
 using BountyBoard.Models;
+using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
-using SPTarkov.Server.Core.Helpers;
-using SPTarkov.Server.Core.Models.Utils;
-using SPTarkov.Server.Core.Services;
+using SPTarkov.Server.Core.Helpers.Server;
+using SPTarkov.Server.Core.Models.Spt.Tables;
 using System.Reflection;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace BountyBoard.Services;
 
-
+/// <summary>
 /// Singleton service responsible for:
 ///   • Generating three random PMC-name targets on startup
 ///   • Persisting state to /data/bounty_state.json between restarts
 ///   • Exposing helpers for the bot commands to query and claim bounties
-
+/// </summary>
 [Injectable(InjectionType.Singleton)]
 public class BountyStateService(
     ISptLogger<BountyStateService> logger,
-    DatabaseService databaseService,
+    BotTable botTable,
     ModHelper modHelper)
 {
     // ── State ──────────────────────────────────────────────────────────────────
@@ -34,10 +33,10 @@ public class BountyStateService(
 
     public RewardConfig Rewards => _config.Rewards;
 
-   
-    /// Call once from <see cref="BountyBoardMod.OnLoad"/> after the DB is ready.
+    /// <summary>
+    /// Call once from <see cref="BountyBoardMod.OnLoadAsync"/> after the DB is ready.
     /// Loads existing state from disk, or generates a fresh cycle if none exists.
-  
+    /// </summary>
     public void Initialize(Assembly modAssembly)
     {
         var modPath = modHelper.GetAbsolutePathToModFolder(modAssembly);
@@ -73,15 +72,15 @@ public class BountyStateService(
             logger.Info($"  [{(b.IsCompleted ? "DONE" : "OPEN")}] {b.TargetName}");
     }
 
-    /// Returns all bounties that have not yet been claimed.
+    /// <summary>Returns all bounties that have not yet been claimed.</summary>
     public IReadOnlyList<Bounty> GetActiveBounties() =>
         (_state?.Bounties ?? []).Where(b => !b.IsCompleted).ToList();
 
-    /// Returns all bounties in the current cycle (including completed ones).
+    /// <summary>Returns all bounties in the current cycle (including completed ones).</summary>
     public IReadOnlyList<Bounty> GetAllBounties() =>
         _state?.Bounties ?? [];
 
-    /// Picks a random high-tier medical template ID for the reward package.
+    /// <summary>Picks a random high-tier medical template ID for the reward package.</summary>
     public string GetRandomMedicalTpl()
     {
         var pool = _config.Rewards.MedicalItems;
@@ -90,10 +89,10 @@ public class BountyStateService(
             : "590c661e86f7741e566b646a"; // fallback: Grizzly
     }
 
-   
+    /// <summary>
     /// Attempts to mark the named bounty as complete for the given session.
     /// Returns <c>true</c> if the bounty was found, was still open, and has now been claimed.
-   
+    /// </summary>
     public bool TryClaimBounty(string targetName, string sessionId)
     {
         if (_state == null) return false;
@@ -122,9 +121,9 @@ public class BountyStateService(
 
     // ── Private helpers ────────────────────────────────────────────────────────
 
-   
+    /// <summary>
     /// Loads the state file if it exists and is valid; otherwise generates a fresh cycle.
-   
+    /// </summary>
     private BountyState LoadOrGenerate()
     {
         if (File.Exists(_stateFilePath))
@@ -157,23 +156,23 @@ public class BountyStateService(
         return GenerateNewBounties();
     }
 
-    
-    /// Picks 3 unique, random PMC names from the USEC/BEAR bot name pools.
+    /// <summary>
+    /// Picks unique, random PMC names from the USEC/BEAR bot name pools.
     /// Names are formatted as "FirstName LastName" to match the dogtag Nickname field.
-   
+    /// </summary>
     private BountyState GenerateNewBounties()
     {
-        var bots = databaseService.GetBots().Types;
+        var bots = botTable.Types;
         var firstNames = new List<string>();
         var lastNames  = new List<string>();
 
         // Pull names from both PMC factions
-        if (bots.TryGetValue("usec", out var usec))
+        if (bots.TryGetValue("usec", out var usec) && usec is not null)
         {
             firstNames.AddRange(usec.FirstNames);
             if (usec.LastNames != null) lastNames.AddRange(usec.LastNames);
         }
-        if (bots.TryGetValue("bear", out var bear))
+        if (bots.TryGetValue("bear", out var bear) && bear is not null)
         {
             firstNames.AddRange(bear.FirstNames);
             if (bear.LastNames != null) lastNames.AddRange(bear.LastNames);
@@ -210,7 +209,7 @@ public class BountyStateService(
         };
     }
 
-    /// Writes the current state to <c>bounty_state.json</c>.
+    /// <summary>Writes the current state to <c>bounty_state.json</c>.</summary>
     private void Persist()
     {
         if (_stateFilePath == null || _state == null) return;

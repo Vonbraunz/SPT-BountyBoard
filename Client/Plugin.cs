@@ -2,19 +2,18 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using SPT.Reflection.Patching;
-using SPT.Reflection.Utils;
 using System.Reflection;
 using System;
 using System.IO;
-using System.Linq;
 using EFT;
+using EFT.Communications;
 using Comfort.Common;
 using UnityEngine;
 
 namespace BountyBoard.Client
 {
     // ── Plugin entry point ─────────────────────────────────────────────────────
-    [BepInPlugin("com.vonbraunz.bountyboard.client", "BountyBoard.Client", "2.0.0")]
+    [BepInPlugin("com.vonbraunz.bountyboard.client", "BountyBoard.Client", "2.1.0")]
     [BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency)]
     public class BountyClientPlugin : BaseUnityPlugin
     {
@@ -88,7 +87,7 @@ namespace BountyBoard.Client
             BountyStatePath = Config.Bind(
                 "General",
                 "Bounty State Path",
-                "./SPT/user/mods/BountyBoard-drb/data/bounty_state.json",
+                "./SPT_Runtime/user/mods/BountyBoard-drb/data/bounty_state.json",
                 "Path to bounty_state.json from the BountyBoard server mod. " +
                 "Relative paths are resolved from the SPT root automatically. " +
                 "Use an absolute path with forward slashes if your mod folder name differs.");
@@ -96,7 +95,7 @@ namespace BountyBoard.Client
             HunterStatePath = Config.Bind(
                 "General",
                 "Hunter State Path",
-                "./SPT/user/mods/BountyBoard-drb/data/hunter_state.json",
+                "./SPT_Runtime/user/mods/BountyBoard-drb/data/hunter_state.json",
                 "Path to hunter_state.json. Tracks raids survived for hunter spawn chance. " +
                 "Relative paths are resolved from the SPT root automatically.");
 
@@ -121,82 +120,31 @@ namespace BountyBoard.Client
             new NewGamePatch().Enable();
             new HunterStripPatch().Enable();
 
-            Logger.LogInfo("BountyBoard.Client v2.0.0 loaded.");
+            Logger.LogInfo("BountyBoard.Client v2.1.0 loaded.");
         }
 
     }
 
     // ── Notification helper ────────────────────────────────────────────────────
-    // The EFT notification manager and its enums are obfuscated / nested inside an
-    // obfuscated type and CANNOT be referenced by name at compile time — doing so
-    // emits a TypeRef to the empty-named outer class which causes a TypeLoadException
-    // at runtime. Everything is resolved via reflection and cached on first use.
+    // SPT 4.1 restores original EFT type names, so NotificationManager can be
+    // referenced directly instead of via reflection.
     internal static class NotificationHelper
     {
-        // Duration enum values (ENotificationDurationType): Default=0, Long=1, Infinite=2
-        public const int DurationDefault = 0;
-        public const int DurationLong    = 1;
+        public const ENotificationDurationType DurationDefault = ENotificationDurationType.Default;
+        public const ENotificationDurationType DurationLong = ENotificationDurationType.Long;
 
-        // Icon enum values (ENotificationIconType): Default=0, Alert=1, Quest=5
-        public const int IconDefault = 0;
-        public const int IconAlert   = 1;
-        public const int IconQuest   = 5;
+        public const ENotificationIconType IconDefault = ENotificationIconType.Default;
+        public const ENotificationIconType IconAlert = ENotificationIconType.Alert;
+        public const ENotificationIconType IconQuest = ENotificationIconType.Quest;
 
-        private static MethodInfo? _displayMessage;
-        private static Type? _durationType;
-        private static Type? _iconType;
-        private static bool _initialized;
-
-        private static void EnsureInitialized()
+        public static void Display(
+            string message,
+            ENotificationDurationType duration = ENotificationDurationType.Default,
+            ENotificationIconType iconType = ENotificationIconType.Default)
         {
-            if (_initialized) return;
-            _initialized = true;
-
             try
             {
-                var type = PatchConstants.EftTypes.FirstOrDefault(
-                    t => t.GetMethod("DisplayMessageNotification",
-                             BindingFlags.Public | BindingFlags.Static) != null);
-
-                if (type == null)
-                {
-                    BountyClientPlugin.Log(LogLevel.Error,
-                        "NotificationHelper: could not find DisplayMessageNotification type.");
-                    return;
-                }
-
-                _displayMessage = type.GetMethod("DisplayMessageNotification",
-                    BindingFlags.Public | BindingFlags.Static);
-
-                // Grab the enum types from the method's parameter types so we never
-                // create a compile-time reference to them.
-                var parameters = _displayMessage!.GetParameters();
-                _durationType = parameters[1].ParameterType; // ENotificationDurationType
-                _iconType     = parameters[2].ParameterType; // ENotificationIconType
-
-                BountyClientPlugin.Log(LogLevel.Info,
-                    "NotificationHelper: resolved DisplayMessageNotification.");
-            }
-            catch (Exception ex)
-            {
-                BountyClientPlugin.Log(LogLevel.Error,
-                    $"NotificationHelper init failed: {ex.Message}");
-            }
-        }
-
-        public static void Display(string message, int duration = DurationDefault, int iconType = IconDefault)
-        {
-            EnsureInitialized();
-            if (_displayMessage == null || _durationType == null || _iconType == null) return;
-            try
-            {
-                _displayMessage.Invoke(null, new object[]
-                {
-                    message,
-                    Enum.ToObject(_durationType, duration),
-                    Enum.ToObject(_iconType, iconType),
-                    null
-                });
+                NotificationManager.DisplayMessageNotification(message, duration, iconType);
             }
             catch (Exception ex)
             {

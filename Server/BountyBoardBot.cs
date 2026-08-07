@@ -1,14 +1,15 @@
+using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
-using SPTarkov.Server.Core.Helpers.Dialog.Commando;
 using SPTarkov.Server.Core.Helpers.Dialogue;
+using SPTarkov.Server.Core.Helpers.Dialogue.Commando;
 using SPTarkov.Server.Core.Models.Eft.Profile;
 using SPTarkov.Server.Core.Models.Enums;
-using SPTarkov.Server.Core.Models.Utils;
-using SPTarkov.Server.Core.Services;
+using SPTarkov.Server.Core.Services.Commerce;
+using SPTarkov.Server.Core.Services.Locales;
 
 namespace BountyBoard;
 
-[Injectable(InjectionType.Scoped, null, int.MaxValue)]
+[Injectable]
 public class BountyBoardBot(
     ISptLogger<AbstractDialogChatBot> logger,
     MailSendService mailSendService,
@@ -18,7 +19,7 @@ public class BountyBoardBot(
 {
     public override UserDialogInfo GetChatBot() => new()
     {
-        Id  = "674db14ed849a3727ef24da1",
+        Id  = new("674db14ed849a3727ef24da1"),
         Aid = 8_675_309,
         Info = new UserDialogDetails
         {
