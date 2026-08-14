@@ -1,8 +1,9 @@
 using BountyBoard.Models;
+using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
-using SPTarkov.Server.Core.Helpers;
+using SPTarkov.Server.Core.Helpers.Server;
+using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Models.Utils;
-using SPTarkov.Server.Core.Services;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -18,7 +19,7 @@ namespace BountyBoard.Services;
 [Injectable(InjectionType.Singleton)]
 public class BountyStateService(
     ISptLogger<BountyStateService> logger,
-    DatabaseService databaseService,
+    BotTable botTable,
     ModHelper modHelper)
 {
     // ── State ──────────────────────────────────────────────────────────────────
@@ -163,7 +164,7 @@ public class BountyStateService(
    
     private BountyState GenerateNewBounties()
     {
-        var bots = databaseService.GetBots().Types;
+        var bots = botTable.Types;
         var firstNames = new List<string>();
         var lastNames  = new List<string>();
 

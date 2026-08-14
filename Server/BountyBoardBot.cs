@@ -1,14 +1,18 @@
+using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
-using SPTarkov.Server.Core.Helpers.Dialog.Commando;
 using SPTarkov.Server.Core.Helpers.Dialogue;
+using SPTarkov.Server.Core.Helpers.Dialogue.Commando;
 using SPTarkov.Server.Core.Models.Eft.Profile;
 using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Utils;
-using SPTarkov.Server.Core.Services;
+using SPTarkov.Server.Core.Services.Commerce;
+using SPTarkov.Server.Core.Services.Locales;
 
 namespace BountyBoard;
 
-[Injectable(InjectionType.Scoped, null, int.MaxValue)]
+// SPT 4.1's Injectable ctor dropped the middle typeId positional parameter
+// (it's now TypeId-as-property only, unset/null by default).
+[Injectable(InjectionType.Scoped, int.MaxValue)]
 public class BountyBoardBot(
     ISptLogger<AbstractDialogChatBot> logger,
     MailSendService mailSendService,

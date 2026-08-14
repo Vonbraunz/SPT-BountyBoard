@@ -1,26 +1,29 @@
 using BountyBoard.Models;
 using BountyBoard.Services;
+using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
-using SPTarkov.Server.Core.Helpers;
+using SPTarkov.Server.Core.Helpers.Server;
 using SPTarkov.Server.Core.Models.Eft.Common;
+using SPTarkov.Server.Core.Models.Spt.Config;
+using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Models.Utils;
-using SPTarkov.Server.Core.Servers;
-using SPTarkov.Server.Core.Services;
 using SPTarkov.Server.Core.Utils;
 using System.Reflection;
 using System.Text.Json;
 
 namespace BountyBoard;
 
-[Injectable(TypePriority = OnLoadOrder.PostDBModLoader + 2)]
+// SPT 4.1 removed OnLoadOrder.PostDBModLoader as part of the Config/Database-server
+// removal; PostLoad (the last defined stage) is the closest equivalent.
+[Injectable(TypePriority = OnLoadOrder.PostLoad + 2)]
 public class BountyBoardMod(
     ISptLogger<BountyBoardMod> logger,
     BountyStateService bountyStateService,
-    DatabaseService databaseService,
+    LocationTable locationTable,
     ModHelper modHelper,
     JsonUtil jsonUtil,
-    ConfigServer configServer) : IOnLoad
+    CoreConfig coreConfig) : IOnLoad
 {
     // Must match BountyBoardBot.GetChatBot().Id exactly
     private const string BotId = "674db14ed849a3727ef24da1";
@@ -32,7 +35,7 @@ public class BountyBoardMod(
         "tarkovstreets", "woods", "labyrinth"
     ];
 
-    public async Task OnLoad()
+    public async Task OnLoadAsync(CancellationToken cancellationToken)
     {
         logger.Info("[BountyBoard] ==========================================");
         logger.Info("[BountyBoard]  Bounty Board v2.0.1 loading...");
@@ -40,7 +43,6 @@ public class BountyBoardMod(
 
         // Register our bot ID in CoreConfig so DialogueController.GetActiveChatBots()
         // includes it — without this entry the bot is silently excluded from the friends list.
-        var coreConfig = configServer.GetConfig<SPTarkov.Server.Core.Models.Spt.Config.CoreConfig>();
         coreConfig.Features.ChatbotFeatures.EnabledBots[BotId] = true;
         logger.Info($"[BountyBoard] Registered bot ID {BotId} in EnabledBots.");
 
@@ -76,12 +78,11 @@ public class BountyBoardMod(
 
     private void InjectHunterSpawns(HunterConfig hunters)
     {
-        var locations = databaseService.GetLocations();
-        var locationDict = locations.GetDictionary();
+        var locationDict = locationTable.GetDictionary();
 
         foreach (var map in HunterMaps)
         {
-            var actualKey = locations.GetMappedKey(map);
+            var actualKey = locationTable.GetMappedKey(map);
             if (!locationDict.TryGetValue(actualKey, out var location))
                 continue;
 
