@@ -1,0 +1,12 @@
+# build output
+bin/
+obj/
+dist/
+*.user
+
+# ide
+.vs/
+.idea/
+
+# local notes, not for the repo
+DEVLOG.md

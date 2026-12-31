@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\Shared.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>BountyBoard.Client</AssemblyName>
+    <RootNamespace>BountyBoard.Client</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <SPTModType>Client</SPTModType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <Configurations>Debug;Release</Configurations>
+    <ClientDeployDir>$(SPTPath)\BepInEx\plugins\</ClientDeployDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.94" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="EscapeFromTushonka.GameLibs" Version="1.3.5.1-48982.8" PrivateAssets="all" />
+    <PackageReference Include="SPTushonka.Modules" Version="5.0.0" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+
+  <Target Name="DeployClient" AfterTargets="Build">
+    <MakeDir Directories="$(ClientDeployDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ClientDeployDir)" ContinueOnError="true" />
+    <Message Importance="high" Text="Deployed BountyBoard.Client to $(ClientDeployDir)" />
+  </Target>
+
+</Project>
